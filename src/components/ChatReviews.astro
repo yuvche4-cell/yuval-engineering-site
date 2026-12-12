@@ -1,0 +1,267 @@
+---
+// Reviews as ORIGINAL chat screenshots from students (WhatsApp / Instagram), the whole chat
+// including Yuval's replies. Names and profile photos are hidden with a hand-drawn scribble on
+// purpose, so visitors see the messages are real. No captions under the cards.
+// The strip moves sideways on its own, stops while the mouse is over it or a finger touches it,
+// can be swiped or scrolled by hand, and a tap opens the screenshot full size.
+// Approved by Yuval 12.12.2026 for the homepage; meant for the rebar course page too.
+// The screenshots themselves are private (see src/data/chatReviews.js).
+import { CHAT_REVIEWS } from '../data/chatReviews.js';
+
+interface Item { src: string; w: number; h: number; alt: string }
+interface Props {
+  title?: string;
+  sub?: string[];
+  items?: Item[];
+  label?: string;
+}
+const { title, sub = [], items = CHAT_REVIEWS, label = 'צילומי מסך של הודעות מתלמידים' } = Astro.props;
+const real = items.length > 0;
+const sets = real ? 3 : 1; // identical copies side by side, so the strip can loop without a jump
+---
+<div class="cr" data-cr>
+  {title && (
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="h2">{title}</h2>
+        {sub.length > 0 && <p class="sub">{sub.map((line, i) => <Fragment>{i > 0 && <br />}{line}</Fragment>)}</p>}
+      </div>
+    </div>
+  )}
+
+  <div class="cr-strip">
+    <div class="cr-scroller" tabindex="0" role="region" aria-label={label}>
+      <div class="cr-track">
+        {Array.from({ length: sets }, (_, s) => (
+          <ul class="cr-set" aria-hidden={s > 0 ? 'true' : undefined}>
+            {real ? items.map((it, i) => (
+              <li>
+                <button class="cr-card" type="button" data-i={i} aria-haspopup="dialog" tabindex={s > 0 ? -1 : undefined}>
+                  <img src={it.src} width={it.w} height={it.h} alt={s > 0 ? '' : it.alt} loading="lazy" decoding="async" />
+                </button>
+              </li>
+            )) : Array.from({ length: 5 }, () => (
+              <li><div class="cr-card ph"><span>[צילום מסך מקורי]</span></div></li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+    {real && (
+      <Fragment>
+        <button class="cr-nav cr-prev" type="button" aria-label="הצילום הקודם">→</button>
+        <button class="cr-nav cr-next" type="button" aria-label="הצילום הבא">←</button>
+      </Fragment>
+    )}
+  </div>
+
+  {real && (
+    <dialog class="cr-box" aria-label="צילום מסך בגודל מלא">
+      <button class="cr-x" type="button" aria-label="סגירה">×</button>
+      <div class="cr-stage"><img class="cr-big" src={items[0].src} width={items[0].w} height={items[0].h} alt="" /></div>
+      <button class="cr-bnav cr-bprev" type="button" aria-label="הצילום הקודם">→</button>
+      <button class="cr-bnav cr-bnext" type="button" aria-label="הצילום הבא">←</button>
+      <p class="cr-count" aria-live="polite"></p>
+    </dialog>
+  )}
+</div>
+
+<style>
+  .cr-strip { position: relative; }
+  .cr-scroller {
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  }
+  .cr-scroller::-webkit-scrollbar { display: none; }
+  .cr-scroller:focus-visible { outline: 3px solid var(--mustard); outline-offset: -3px; border-radius: 0; }
+  .cr-track { display: flex; width: max-content; align-items: flex-start; padding-block: 8px 36px; padding-inline-start: max(var(--gut), 7vw); }
+  /* the gap after the last card is padding, so one set is exactly one loop period */
+  .cr-set { display: flex; align-items: flex-start; gap: 22px; padding: 0; padding-inline-end: 22px; margin: 0; list-style: none; }
+  .cr-set > li { flex: none; }
+
+  .cr-card {
+    display: block; width: min(300px, 78vw); padding: 0; border: 0; border-radius: 24px; overflow: hidden;
+    background: #0b141a; cursor: zoom-in;
+    box-shadow: 0 14px 34px rgba(28, 43, 61, .22), 0 0 0 1px rgba(28, 43, 61, .08);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .cr-card img { width: 100%; height: auto; }
+  .cr-card:focus-visible { outline: 3px solid var(--mustard); outline-offset: 3px; border-radius: 24px; }
+  @media (hover: hover) and (pointer: fine) {
+    .cr-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(28, 43, 61, .28), 0 0 0 1px rgba(28, 43, 61, .1); }
+  }
+  .cr-card.ph { height: 540px; display: grid; place-items: center; cursor: default; color: #9fb0c2; font-weight: 700;
+    background: linear-gradient(#1f2c34, #0b141a); }
+
+  /* arrows for mouse users (touch screens swipe) */
+  .cr-nav {
+    position: absolute; top: calc(50% - 14px); translate: 0 -50%; z-index: 2;
+    width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer;
+    background: #fff; color: var(--ink); font-size: 22px; line-height: 1; font-weight: 700;
+    box-shadow: 0 6px 18px rgba(28, 43, 61, .22); display: none;
+  }
+  .cr-nav:hover { background: var(--mustard); }
+  .cr-prev { right: max(10px, calc(var(--gut) - 10px)); }
+  .cr-next { left: max(10px, calc(var(--gut) - 10px)); }
+  @media (hover: hover) and (pointer: fine) and (min-width: 600px) { .cr-nav { display: grid; place-items: center; } }
+
+  /* full-size view */
+  .cr-box {
+    width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; inset: 0;
+    padding: 0; border: 0; background: transparent; overflow: auto; overscroll-behavior: contain;
+  }
+  .cr-box::backdrop { background: rgba(14, 22, 32, .9); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .cr-stage { min-height: 100%; display: grid; place-items: center; padding: 64px 84px 56px; }
+  .cr-big {
+    width: auto; height: auto; max-width: min(720px, 100%); max-height: calc(100dvh - 120px);
+    border-radius: 22px; box-shadow: 0 30px 80px rgba(0, 0, 0, .45); background: #0b141a;
+  }
+  .cr-x, .cr-bnav {
+    position: fixed; z-index: 2; border: 0; border-radius: 50%; cursor: pointer; line-height: 1; font-weight: 700;
+    background: rgba(255, 255, 255, .94); color: var(--ink); box-shadow: 0 6px 18px rgba(0, 0, 0, .3);
+    display: grid; place-items: center;
+  }
+  .cr-x { top: 14px; left: 14px; width: 44px; height: 44px; font-size: 26px; }
+  .cr-bnav { top: 50%; translate: 0 -50%; width: 52px; height: 52px; font-size: 24px; }
+  .cr-bprev { right: 18px; }
+  .cr-bnext { left: 18px; }
+  .cr-x:hover, .cr-bnav:hover { background: var(--mustard); }
+  .cr-count { position: fixed; top: 20px; left: 50%; translate: -50% 0; margin: 0; padding: 4px 14px; border-radius: 999px;
+    background: rgba(255, 255, 255, .14); color: #fff; font-size: 15px; font-weight: 700; pointer-events: none; }
+  @media (max-width: 760px) {
+    .cr-stage { padding: 66px 10px 92px; place-items: start center; }
+    .cr-big { width: 100%; max-height: none; border-radius: 18px; }
+    .cr-bnav { top: auto; bottom: 18px; translate: none; }
+    .cr-bprev { right: calc(50% - 72px); }
+    .cr-bnext { left: calc(50% - 72px); }
+  }
+  :global(html.cr-lock) { overflow: hidden; }
+</style>
+
+<script>
+  // Auto-scroll on a normal scrolling strip, so hands, wheels and keys move it too.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const SPEED = 28; // px per second
+
+  document.querySelectorAll<HTMLElement>('[data-cr]').forEach((root) => {
+    const sc = root.querySelector<HTMLElement>('.cr-scroller');
+    const set = root.querySelector<HTMLElement>('.cr-set');
+    const dlg = root.querySelector<HTMLDialogElement>('.cr-box');
+    if (!sc || !set || !dlg) return; // placeholder cards: nothing moves
+
+    const firstCards = [...set.querySelectorAll<HTMLButtonElement>('.cr-card')];
+    const imgs = firstCards.map((b) => b.querySelector('img') as HTMLImageElement);
+    const dir = getComputedStyle(sc).direction === 'rtl' ? -1 : 1;
+    const period = () => set.getBoundingClientRect().width; // one copy of the cards = one loop
+    const step = () => firstCards[0].getBoundingClientRect().width + 22;
+    const read = () => Math.abs(sc.scrollLeft);
+    const write = (p: number) => { sc.scrollLeft = dir * p; };
+
+    let pos = 0, last = 0, raf = 0, holdUntil = 0, cur = 0;
+    let hovering = false, touching = false, focused = false, visible = false, open = false;
+    const hold = (ms: number) => { holdUntil = Math.max(holdUntil, performance.now() + ms); };
+
+    // keep the position inside the first copy; the copies make the jump invisible
+    const norm = () => {
+      const w = period();
+      if (!w) return;
+      let p = read();
+      if (p >= w) { p %= w; write(p); }
+      pos = p;
+    };
+
+    const tick = (t: number) => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, Math.max(0, (t - last) / 1000));
+      last = t;
+      if (hovering || touching || focused || open || performance.now() < holdUntil) return;
+      const w = period();
+      if (!w) return;
+      if (Math.abs(read() - pos) > 2) pos = read(); // moved by hand: carry on from there
+      pos += SPEED * dt;
+      if (pos >= w) pos -= w;
+      write(pos);
+    };
+    const run = () => {
+      if (raf || !visible || reduce.matches || document.hidden) return;
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) run(); else stop();
+    }).observe(sc);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : run()));
+    reduce.addEventListener?.('change', () => (reduce.matches ? stop() : run()));
+
+    // load every screenshot shortly before the strip is reached, not one by one as cards slide in
+    new IntersectionObserver((entries, io) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      root.querySelectorAll<HTMLImageElement>('.cr-card img').forEach((img) => { img.loading = 'eager'; });
+      io.disconnect();
+    }, { rootMargin: '900px 0px' }).observe(sc);
+
+    // stop while someone reads
+    sc.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovering = true; });
+    sc.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hovering = false; hold(700); } });
+    sc.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+    const lift = () => { touching = false; hold(4000); };
+    sc.addEventListener('touchend', lift, { passive: true });
+    sc.addEventListener('touchcancel', lift, { passive: true });
+    sc.addEventListener('wheel', () => hold(2500), { passive: true });
+    sc.addEventListener('focusin', (e) => { focused = (e.target as HTMLElement).matches(':focus-visible'); });
+    sc.addEventListener('focusout', () => { focused = false; hold(1500); });
+    let idle = 0;
+    sc.addEventListener('scroll', () => { clearTimeout(idle); idle = window.setTimeout(() => { if (!raf || hovering || touching || focused || performance.now() < holdUntil) norm(); }, 180); }, { passive: true });
+
+    // arrows (mouse users)
+    const move = (n: number) => {
+      hold(5000);
+      norm();
+      if (n < 0 && read() < step()) write(read() + period());
+      sc.scrollBy({ left: dir * n * step(), behavior: reduce.matches ? 'auto' : 'smooth' });
+    };
+    root.querySelector('.cr-next')?.addEventListener('click', () => move(1));
+    root.querySelector('.cr-prev')?.addEventListener('click', () => move(-1));
+
+    // full-size view
+    const big = dlg.querySelector('.cr-big') as HTMLImageElement;
+    const count = dlg.querySelector('.cr-count') as HTMLElement;
+    const show = (i: number) => {
+      cur = (i + imgs.length) % imgs.length;
+      const src = imgs[cur];
+      big.src = src.currentSrc || src.src;
+      big.alt = src.alt;
+      count.textContent = `${cur + 1} מתוך ${imgs.length}`;
+      dlg.scrollTop = 0;
+    };
+    root.querySelectorAll<HTMLButtonElement>('.cr-card[data-i]').forEach((b) => {
+      b.addEventListener('click', () => {
+        show(Number(b.dataset.i));
+        open = true;
+        document.documentElement.classList.add('cr-lock');
+        dlg.showModal();
+      });
+    });
+    dlg.addEventListener('close', () => {
+      open = false;
+      document.documentElement.classList.remove('cr-lock');
+      hold(1500);
+    });
+    dlg.querySelector('.cr-x')?.addEventListener('click', () => dlg.close());
+    dlg.querySelector('.cr-bnext')?.addEventListener('click', () => show(cur + 1));
+    dlg.querySelector('.cr-bprev')?.addEventListener('click', () => show(cur - 1));
+    dlg.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (t === dlg || t.classList.contains('cr-stage')) dlg.close();
+    });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur + 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); show(cur - 1); }
+    });
+  });
+</script>

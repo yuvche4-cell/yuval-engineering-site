@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Tower from '../components/Tower.astro';
-import Reviews from '../components/Reviews.astro';
+import ChatReviews from '../components/ChatReviews.astro';
 import Intro from '../components/Intro.astro';
 import { COURSES, statusLabel } from '../data/courses.js';
 import { SITE } from '../data/site.js';
@@ -83,10 +83,12 @@ const story = ['מאיפה יובל הגיע', 'איך התחילה הדרך ה�
     </div>
   </section>
 
-  <!-- 4 · reviews, sliding sideways on their own -->
+  <!-- 4 · reviews: original chat screenshots from students (approved 12.12.2026) -->
   <section class="band paper">
-    <div class="wrap"><div class="sec-head"><h2 class="h2">מה אומרים הבוגרים</h2></div></div>
-    <Reviews />
+    <ChatReviews
+      title="מה התלמידים כותבים לי"
+      sub={['צילומי מסך מקוריים מתלמידי קורס הברזל.', 'את השמות הסתרתי כדי לשמור על הפרטיות שלהם.']}
+    />
   </section>
 
   <!-- 5 · numbers -->

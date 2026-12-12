@@ -3,3 +3,8 @@ dist/
 .astro/
 preview/
 .DS_Store
+
+# Student chat screenshots: private until every student agrees to publication.
+# They come from the project files with `node tools/sync-private.mjs` (see README).
+public/img/reviews/
+src/data/private/
