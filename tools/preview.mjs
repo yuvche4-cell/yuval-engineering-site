@@ -10,6 +10,14 @@ const DIST = 'dist', OUT = 'preview';
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync(DIST, OUT, { recursive: true });
 
+// the viewer reserves names starting with "_": serve Astro's bundle folder as assets/
+fs.renameSync(path.join(OUT, '_astro'), path.join(OUT, 'assets'));
+for (const f of fs.readdirSync(path.join(OUT, 'assets')).filter((f) => f.startsWith('_')))
+  fs.renameSync(path.join(OUT, 'assets', f), path.join(OUT, 'assets', f.replace(/^_+/, '')));
+for (const f of fs.readdirSync(OUT, { recursive: true }).map(String).filter((f) => /\.(html|css|js)$/.test(f))) {
+  const p = path.join(OUT, f);
+  fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replaceAll('/_astro/', '/assets/').replace(/\/assets\/_+/g, '/assets/'));
+}
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => {
   const p = path.join(d, e.name);
   return e.isDirectory() ? walk(p) : [p];
@@ -20,7 +28,7 @@ const exists = (rel) => fs.existsSync(path.join(OUT, rel));
 // inline fonts into css
 for (const f of files.filter((f) => f.endsWith('.css'))) {
   let css = fs.readFileSync(f, 'utf8');
-  css = css.replace(/url\((\/_astro\/[^)]+\.woff2)\)/g, (m, u) => {
+  css = css.replace(/url\((\/assets\/[^)]+\.woff2)\)/g, (m, u) => {
     // only Hebrew + Latin are needed for this site; drop the other subsets to keep files small
     if (!/heebo-(hebrew|latin)-wght/.test(u)) return m;
     const b = fs.readFileSync(path.join(OUT, u)).toString('base64');
@@ -47,6 +55,7 @@ for (const f of files.filter((f) => f.endsWith('.html'))) {
     if (!exists(target)) target = 'soon.html';
     return `${attr}="${rel(target)}${tail}"`;
   });
+  if (!html.includes('claude:search')) html = html.replace('</title>', '</title><meta name="claude:search" content="Preview of a Hebrew right-to-left website for an engineering academy that sells construction courses. Visitors watch an opening animation, read about the founder and browse courses shown as building floors, with reviews and course pages.">');
   fs.writeFileSync(f, html);
 }
 console.log('preview ready:', walk(OUT).length, 'files');
