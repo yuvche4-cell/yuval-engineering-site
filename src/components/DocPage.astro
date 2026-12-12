@@ -1,0 +1,57 @@
+---
+// Documents page (sheet 106): one layout, 4 tabs, each tab its own URL.
+// The legal texts are written / checked by a lawyer; until then every section is a placeholder.
+import Base from '../layouts/Base.astro';
+import { DOCS } from '../data/site.js';
+const { doc, title, sections } = Astro.props;
+---
+<Base title={`${title} · Yuval Engineering`} description={`${title} של אתר Yuval Engineering ואקדמיית קליבר.`}>
+  <section class="band paper">
+    <div class="wrap">
+      <header class="center dh">
+        <h1 class="h1">מסמכים</h1>
+        <p class="muted">עודכן לאחרונה: [תאריך]</p>
+      </header>
+      <div class="docs">
+        <nav class="tabs" aria-label="מסמכים">
+          {DOCS.map((d) => <a href={d.href} aria-current={d.key === doc ? 'page' : undefined}>{d.label}</a>)}
+        </nav>
+        <article class="card doc">
+          <h2 class="h2">{title}</h2>
+          <ol>
+            {sections.map((s) => (
+              <li>
+                <h3>{s}</h3>
+                <p class="ph-text">[נוסח הסעיף]</p>
+              </li>
+            ))}
+          </ol>
+          <p class="law">[הנוסח המלא ייכתב או ייבדק על ידי עורך דין]</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .dh { margin-bottom: clamp(24px, 4vw, 40px); }
+  .dh .h1 { margin-bottom: 6px; }
+  .docs { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start; max-width: 1000px; margin: 0 auto; }
+  .tabs { display: grid; gap: 10px; position: sticky; top: calc(var(--hdr) + 20px); }
+  .tabs a { display: block; padding: 11px 18px; border-radius: 12px; background: #fff; border: 1.5px solid var(--line); font-weight: 700; text-decoration: none; transition: border-color .2s, background .2s; }
+  .tabs a:hover { border-color: var(--steel); }
+  .tabs a[aria-current=page] { background: var(--steel); border-color: var(--steel); color: #fff; }
+  .doc .h2 { margin-bottom: 20px; }
+  .doc ol { margin: 0; padding: 0 22px 0 0; display: grid; gap: 18px; }
+  .doc li::marker { font-weight: 800; }
+  .doc h3 { font-size: 19px; margin: 0 0 6px; }
+  .doc p { margin: 0; color: #3c4a5c; max-width: 70ch; }
+  .ph-text { color: var(--muted) !important; }
+  .law { margin-top: 28px !important; color: var(--red) !important; font-weight: 700; font-size: 15px; }
+  @media (max-width: 760px) {
+    .docs { grid-template-columns: minmax(0, 1fr); }
+    .tabs { position: static; display: flex; overflow-x: auto; gap: 8px; padding-bottom: 4px; scrollbar-width: none; }
+    .tabs a { flex: none; padding: 8px 14px; font-size: 15px; }
+    .doc .h2 { text-align: center; }
+  }
+</style>

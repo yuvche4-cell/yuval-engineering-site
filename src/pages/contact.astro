@@ -1,0 +1,73 @@
+---
+// Contact (sheet 98): title, clean form, WhatsApp + phone only
+import Base from '../layouts/Base.astro';
+import { ICONS } from '../data/icons.js';
+import { SITE, waLink } from '../data/site.js';
+const direct = [
+  { ic: 'whatsapp', t: 'וואטסאפ', href: waLink() },
+  { ic: 'phone', t: 'טלפון', href: `tel:+${SITE.phoneIntl}` }
+];
+---
+<Base title="צור קשר · Yuval Engineering" active="contact" description="שאלה על קורס, על אקדמיית קליבר או על פרויקט? השאירו פרטים ונחזור אליכם, או דברו איתנו בוואטסאפ ובטלפון.">
+  <section class="band paper">
+    <div class="wrap">
+      <header class="center top">
+        <div class="kick">צור קשר</div>
+        <h1 class="h1">נשמח לשמוע מכם</h1>
+        <p class="lead">[שורה קצרה: שאלה על קורס, על האקדמיה או על פרויקט? השאירו פרטים ונחזור אליכם]</p>
+      </header>
+      <form class="form card form-card cf" data-demo>
+        <div class="form-body form">
+          <div class="row2">
+            <div class="field"><label for="f-name">שם מלא</label><input id="f-name" name="name" autocomplete="name" required /></div>
+            <div class="field"><label for="f-phone">טלפון</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required /></div>
+          </div>
+          <div class="field"><label for="f-mail">מייל</label><input id="f-mail" name="email" type="email" autocomplete="email" dir="ltr" /></div>
+          <div class="field"><label for="f-msg">במה נוכל לעזור?</label><textarea id="f-msg" name="message" required></textarea></div>
+          <label class="check"><input type="checkbox" name="consent" /><span>אני מאשר/ת לקבל עדכונים מאקדמיית קליבר</span></label>
+          <p class="privacy">[הודעת יידוע קצרה: למה אנחנו אוספים את הפרטים ומי מחזיק אותם]. פרטים נוספים ב<a href="/privacy/">מדיניות הפרטיות</a>.</p>
+          <button class="btn btn-mus btn-lg" type="submit">שליחה</button>
+        </div>
+        <div class="form-ok">תודה! קיבלנו את הפנייה ונחזור אליכם בהקדם.</div>
+      </form>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap center">
+      <h2 class="h2">או דברו איתנו ישירות</h2>
+      <ul class="direct">
+        {direct.map((d) => (
+          <li>
+            <a href={d.href} target={d.ic === 'whatsapp' ? '_blank' : undefined} rel="noopener">
+              <span class="sq" style={`width:48px;height:48px;background:${ICONS[d.ic].bg}`}><svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true"><path d={ICONS[d.ic].path} /></svg></span>
+              <b>{d.t}</b>
+              <span class="num" dir="ltr">{SITE.phone}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .top { margin-bottom: clamp(28px, 4vw, 44px); }
+  .top .h1 { margin: 8px 0 14px; }
+  .top .lead { max-width: 640px; margin: 0 auto; }
+  .cf { max-width: 760px; margin: 0 auto; }
+  .cf .btn { justify-self: center; min-width: 180px; justify-content: center; }
+  .privacy { margin: -6px 0 0; font-size: 13px; color: var(--muted); }
+  .direct { list-style: none; margin: 26px 0 0; padding: 0; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  .direct a { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 200px; background: #fff; border-radius: 18px; padding: 20px 14px; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+  .direct a:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(28,43,61,.12); }
+  .direct .sq { border-radius: 12px; margin-bottom: 4px; }
+  .direct b { font-size: 19px; }
+  .direct .num { color: var(--muted); font-size: 15px; }
+  @media (max-width: 700px) {
+    .cf .btn { justify-self: stretch; }
+    .direct { gap: 10px; flex-wrap: nowrap; }
+    .direct li { flex: 1; }
+    .direct a { width: auto; }
+  }
+</style>

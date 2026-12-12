@@ -1,0 +1,111 @@
+---
+// About (sheet 86/97): 1 Yuval + story, 2 Yuval Engineering, 3 Caliber Academy, 4 numbers, 5 CTA
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site.js';
+const story = [
+  '[מי אני: מהנדס, מנהל ומפקח בנייה. כמה משפטים על הדרך שלי, מהלימודים ועד השטח]',
+  '[מה ראיתי בשטח: הפער בין מה שלומדים לבין מה שקורה באתר הבנייה]',
+  '[למה הקמתי את אקדמיית קליבר: להעביר את הידע מהשטח, בצורה פשוטה ומעשית, לכל מי שעובד בענף]'
+];
+const nums = [['[X]', 'שנות ניסיון'], ['[X]', 'פרויקטים בפיקוח'], ['[X]', 'תלמידים באקדמיה'], ['[X]', 'עוקבים ברשתות']];
+---
+<Base title="אודות · Yuval Engineering" active="about" description="יובל, מהנדס, מנהל ומפקח בנייה. הסיפור של Yuval Engineering ושל אקדמיית קליבר.">
+  <!-- 1 · Yuval -->
+  <section class="band paper">
+    <div class="wrap me">
+      <div class="ph-photo me-photo"><span>[תמונה של יובל מהשטח]</span></div>
+      <div class="me-txt">
+        <div class="kick">אודות</div>
+        <h1 class="h1">נעים מאוד, אני יובל</h1>
+        {story.map((p) => <p>{p}</p>)}
+        <p class="sign">יובל [שם משפחה]</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · Yuval Engineering -->
+  <section class="band">
+    <div class="wrap co">
+      <div class="co-txt">
+        <img class="co-logo" src="/img/logo-light.svg" alt="Yuval Engineering" width="170" height="36" />
+        <h2 class="h2">הנדסה, ניהול ופיקוח</h2>
+        <p class="lead">[פסקה קצרה על החברה: מה עושים, באילו פרויקטים, למי]</p>
+      </div>
+      <div class="co-ph">
+        {[1, 2, 3].map(() => <div class="ph-photo"><span>[תמונה מפרויקט]</span></div>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Caliber Academy -->
+  <section class="band steel">
+    <div class="wrap ac">
+      <div class="ac-txt">
+        <img class="ac-logo" src="/img/caliber_white.png" alt={SITE.academy} width="190" height="72" />
+        <h2 class="h2">{SITE.academyTagline}</h2>
+        <p>[למי האקדמיה מיועדת ומה מקבלים בה: קורסים מקצועיים מהתכנית לשטח למהנדסים, הנדסאים, מנהלי עבודה, מפקחים ואנשי מקצוע]</p>
+        <div class="btn-row"><a class="btn btn-mus" href="/academy/">לכל הקורסים ←</a></div>
+      </div>
+      <div class="media ac-video">
+        <button class="play" aria-label="הפעלת הסרטון"></button>
+        <span class="cap">[סרטון קצר: יובל על האקדמיה]</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · numbers -->
+  <section class="band ink">
+    <div class="wrap nums n4">
+      {nums.map(([n, t]) => <div><b>{n}</b><span>{t}</span></div>)}
+    </div>
+  </section>
+
+  <!-- 5 · CTA -->
+  <section class="band paper cta">
+    <div class="wrap center">
+      <h2 class="h2">רוצים ללמוד, להתקדם ולצמצם את זמן ההכשרה שלכם?</h2>
+      <div class="btn-row"><a class="btn btn-mus btn-lg" href="/academy/">לקורסים של האקדמיה ←</a></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .me { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .me-txt { grid-column: 1; grid-row: 1; }
+  .me-photo { grid-column: 2; aspect-ratio: 4 / 5; }
+  .me-txt .h1 { margin: 8px 0 22px; }
+  .me-txt p { margin: 0 0 14px; font-size: 18px; color: #3c4a5c; max-width: 60ch; }
+  .me-txt .sign { margin-top: 22px; font-size: 24px; font-weight: 700; color: var(--steel); }
+
+  .co { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: clamp(24px, 4vw, 48px); align-items: center; }
+  .co-logo { height: 36px; width: auto; margin-bottom: 18px; }
+  .co .h2 { margin-bottom: 12px; }
+  .co-ph { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .co-ph .ph-photo { aspect-ratio: 3 / 4; }
+
+  .ac { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(28px, 5vw, 56px); align-items: center; }
+  .ac-logo { height: 64px; width: auto; margin-bottom: 18px; }
+  .ac .h2 { margin-bottom: 14px; }
+  .ac-txt p { color: #dfe7ef; margin: 0 0 24px; font-size: 18px; }
+  .ac-video { background: linear-gradient(135deg, var(--steel-xd), #1a2c45); border: 2px solid rgba(255,255,255,.35); }
+
+  .n4 { grid-template-columns: repeat(4, 1fr); }
+  .n4 b { color: var(--mustard); }
+  .cta .h2 { margin-bottom: 22px; }
+  .cta .btn-row { justify-content: center; }
+
+  @media (max-width: 860px) {
+    .me, .co, .ac { grid-template-columns: minmax(0, 1fr); }
+    .me-photo, .me-txt { grid-column: 1; }
+    .me-photo { grid-row: 1; aspect-ratio: 4 / 4.2; }
+    .me-txt { grid-row: 2; text-align: center; }
+    .me-txt p { margin-inline: auto; font-size: 16px; }
+    .co-txt, .ac-txt { text-align: center; }
+    .co-logo, .ac-logo { margin-inline: auto; }
+    .co-ph { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .co-ph .ph-photo:nth-child(3) { display: none; }
+    .ac-txt .btn-row { justify-content: center; }
+    .n4 { grid-template-columns: 1fr 1fr; }
+    .n4 > div:nth-child(3) { grid-column: auto; }
+  }
+</style>
