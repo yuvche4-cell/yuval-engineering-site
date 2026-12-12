@@ -49,7 +49,7 @@ for (const f of files.filter((f) => f.endsWith('.html'))) {
   const dir = path.dirname(f);
   const rel = (to) => path.relative(dir, path.join(OUT, to)) || '.';
   let html = fs.readFileSync(f, 'utf8');
-  html = html.replace(/(href|src|poster)="\/(?!\/)([^"#?]*)([#?][^"]*)?"/g, (m, attr, p, tail = '') => {
+  html = html.replace(/(href|src|poster|data-[a-z-]+)="\/(?!\/)([^"#?]*)([#?][^"]*)?"/g, (m, attr, p, tail = '') => {
     let target = p;
     if (target === '' || target.endsWith('/')) target += 'index.html';
     if (!exists(target)) target = 'soon.html';
