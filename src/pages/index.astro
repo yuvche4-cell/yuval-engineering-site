@@ -1,0 +1,185 @@
+---
+import Base from '../layouts/Base.astro';
+import Tower from '../components/Tower.astro';
+import Reviews from '../components/Reviews.astro';
+import Intro from '../components/Intro.astro';
+import { COURSES, statusLabel } from '../data/courses.js';
+import { SITE } from '../data/site.js';
+const story = ['מאיפה יובל הגיע', 'איך התחילה הדרך המקצועית', 'התשוקה ללמד', 'תחילת הדרך הדיגיטלית'];
+---
+<Base active="home" bodyClass="home">
+  <script is:inline slot="head">
+    (function () {
+      var seen = false;
+      try { seen = sessionStorage.getItem('yeIntro') === '1'; } catch (e) {}
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!seen && !reduce && !/[?&]nointro/.test(location.search)) document.documentElement.classList.add('intro-run');
+    })();
+  </script>
+  <Intro />
+
+  <!-- 0 · first screen: where the opening animation lands -->
+  <section class="hero" id="hero">
+    <div class="wrap hero-in">
+      <div class="hero-txt">
+        <h1><span class="an">{SITE.academy}</span><span class="at">{SITE.slogan}</span></h1>
+        <p class="lead">[שורה קצרה: קורסים מקצועיים מהתכנית לשטח]</p>
+        <div class="btn-row"><a class="btn btn-mus btn-lg" href="/academy/">לכל הקורסים ←</a></div>
+      </div>
+      <div class="hero-tower"><Tower /></div>
+    </div>
+  </section>
+
+  <!-- 1 · what is Yuval Engineering -->
+  <section class="band paper">
+    <div class="wrap about-ye">
+      <div class="media ye-video">
+        <button class="play" aria-label="הפעלת הסרטון"></button>
+        <span class="cap">[סרטון: מתחיל לבד בלי קול, עם כתוביות · לחיצה מפעילה קול]</span>
+      </div>
+      <div class="ye-txt">
+        <div class="kick" dir="ltr">Yuval Engineering</div>
+        <h2 class="h2">[כותרת ראשית: מי אנחנו ולמה]</h2>
+        <ul class="story">
+          {story.map((s) => <li>[{s}]</li>)}
+          <li><b>המטרה: להנגיש מידע חשוב</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · video / article of the week -->
+  <section class="band">
+    <div class="wrap">
+      <article class="week card">
+        <div class="media light week-media"><button class="play sm" aria-label="צפייה"></button></div>
+        <div class="week-txt">
+          <span class="chip wk">השבוע</span>
+          <h2 class="h3">[כותרת הסרטון או הכתבה של השבוע]</h2>
+          <p class="muted">[שתי שורות תקציר על הנושא של השבוע]</p>
+          <div class="btn-row"><a class="btn btn-out btn-sm" href="#week">לצפייה / לקריאה</a></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 3 · the courses unfold as floors -->
+  <section class="band white" id="courses">
+    <div class="wrap">
+      <div class="sec-head"><h2 class="h2">הקורסים</h2><p class="sub">כל קומה היא קורס. העבירו את העכבר על קומה כדי לפתוח אותה.</p></div>
+      <div class="fls">
+        {COURSES.map((c, i) => (
+          <a href={`/academy/${c.slug}/`} class={`fl ${c.status} ${i === 0 ? 'open' : ''}`}>
+            <span class="fn">קומה {c.floor}</span>
+            <span class="ft">{c.title}</span>
+            <span class={`chip ${c.status === 'live' ? 'ok' : 'pre'}`}>{statusLabel(c)}</span>
+            <span class="fx">{c.short}</span>
+            <span class="fb"><span class="btn btn-sm fbtn">להסבר על הקורס ←</span></span>
+          </a>
+        ))}
+        <div class="fl ghost" aria-hidden="true"><span class="ft">קומה 6 בעתיד</span></div>
+      </div>
+      <div class="btn-row cta-row"><a class="btn btn-mus" href="/academy/">לכל הקורסים שלנו ←</a></div>
+    </div>
+  </section>
+
+  <!-- 4 · reviews, sliding sideways on their own -->
+  <section class="band paper">
+    <div class="wrap"><div class="sec-head"><h2 class="h2">מה אומרים הבוגרים</h2></div></div>
+    <Reviews />
+  </section>
+
+  <!-- 5 · numbers -->
+  <section class="band steel">
+    <div class="wrap nums">
+      <div><b>[מספר]</b><span>תלמידים</span></div>
+      <div><b>[מספר]</b><span>קורסים</span></div>
+      <div><b>[מספר]</b><span>שעות תוכן</span></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* first screen */
+  .hero { background: var(--bg); min-height: min(calc(100svh - var(--hdr)), 760px); display: flex; align-items: center; padding-block: 36px; }
+  .hero-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px; align-items: center; }
+  .hero h1 { display: grid; gap: 10px; }
+  .hero .an { font-size: clamp(44px, 6vw, 76px); font-weight: 900; line-height: 1; }
+  .hero .at { font-size: clamp(22px, 2.6vw, 32px); font-weight: 700; color: var(--muted); }
+  .hero .lead { margin: 18px 0 26px; }
+  .hero-tower { max-width: 620px; width: 100%; justify-self: end; }
+  @media (max-width: 860px) {
+    .hero { min-height: 0; padding-block: 30px 40px; }
+    .hero-in { grid-template-columns: 1fr; gap: 22px; text-align: center; }
+    .hero .btn-row { justify-content: center; }
+    .hero .lead { margin: 12px 0 18px; }
+    .hero-tower { justify-self: center; max-width: 520px; }
+  }
+
+  /* 1 · about YE */
+  .about-ye { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; align-items: center; }
+  .ye-txt h2 { margin: 8px 0 18px; }
+  .story { list-style: none; margin: 0; padding: 0; border-right: 3px solid var(--mustard); }
+  .story li { padding: 6px 18px; font-size: 18px; }
+  @media (max-width: 860px) {
+    .about-ye { grid-template-columns: 1fr; gap: 22px; }
+    .ye-txt { text-align: center; }
+    .ye-txt .kick { text-align: center; }
+    .story { border-right: 0; border-top: 3px solid var(--mustard); padding-top: 8px; }
+  }
+
+  /* 2 · week */
+  .week { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 30px; align-items: center; }
+  .week-media { border-radius: 14px; }
+  .week-txt h2 { margin: 10px 0 8px; }
+  .week-txt .btn-row { margin-top: 14px; }
+  @media (max-width: 760px) {
+    .week { grid-template-columns: 1fr; text-align: center; }
+    .week-txt .btn-row { justify-content: center; }
+  }
+
+  /* 3 · floors */
+  .fls { display: flex; gap: 10px; height: 380px; }
+  .fl { flex: 1; border-radius: 16px; padding: 18px 16px; display: flex; flex-direction: column; gap: 8px; background: #fff; border: 2px solid var(--steel);
+    text-decoration: none; overflow: hidden; transition: flex .45s cubic-bezier(.3,.7,.2,1), background-color .3s, color .3s; position: relative; }
+  .fl.presale { border-style: dashed; background: var(--cream); }
+  .fn { font-weight: 800; color: var(--mustard-d); font-size: 15px; }
+  .ft { font-weight: 800; font-size: 19px; line-height: 1.2; }
+  .fl:not(.open) .ft { writing-mode: vertical-rl; transform: rotate(180deg); flex: 1; font-size: 18px; line-height: 1.25; }
+  .fl .fx, .fl .fb { display: none; }
+  .fl .chip { align-self: flex-start; }
+  .fl.open { flex: 3.4; background: var(--steel); color: #fff; border-color: var(--steel); }
+  .fl.open .fn { color: var(--mustard-l); }
+  .fl.open .ft { font-size: 28px; }
+  .fl.open .fx { display: block; font-size: 16px; opacity: .92; }
+  .fl.open .fb { display: block; margin-top: auto; }
+  .fbtn { background: var(--mustard); color: var(--ink); }
+  .fl.ghost { flex: .55; border: 2px dashed #b9b2a4; background: transparent; color: #8a8577; align-items: center; justify-content: center; }
+  .fl.ghost .ft { writing-mode: vertical-rl; transform: rotate(180deg); flex: none; }
+  .cta-row { justify-content: center; margin-top: 26px; }
+  @media (max-width: 760px) {
+    .fls { flex-direction: column; height: auto; }
+    .fl, .fl.open { flex: none; background: #fff; color: var(--ink); text-align: center; align-items: center; padding: 16px; }
+    .fl.presale, .fl.presale.open { background: var(--cream); }
+    .fl .ft, .fl:not(.open) .ft, .fl.open .ft { writing-mode: horizontal-tb; transform: none; font-size: 19px; flex: none; }
+    .fl .fx, .fl .fb { display: block; }
+    .fl .chip { align-self: center; }
+    .fl .fn, .fl.open .fn { color: var(--mustard-d); }
+    .fl.live .fbtn { background: var(--ink); color: #fff; }
+    .fl.ghost { display: none; }
+  }
+</style>
+
+<script>
+  // desktop: the hovered floor opens, the others close (the live course is open by default)
+  const fls = document.querySelector('.fls');
+  if (fls && matchMedia('(hover: hover) and (min-width: 761px)').matches) {
+    const items = [...fls.querySelectorAll<HTMLElement>('.fl:not(.ghost)')];
+    const first = items[0];
+    items.forEach((el) => {
+      el.addEventListener('mouseenter', () => items.forEach((x) => x.classList.toggle('open', x === el)));
+      el.addEventListener('focus', () => items.forEach((x) => x.classList.toggle('open', x === el)));
+    });
+    fls.addEventListener('mouseleave', () => items.forEach((x) => x.classList.toggle('open', x === first)));
+  }
+</script>

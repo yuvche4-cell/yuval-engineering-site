@@ -1,0 +1,26 @@
+---
+// A course shown as a 3D product box (spine + front), like a boxed course.
+const { title, soon = false, w = 140 } = Astro.props;
+const h = w * 1.32, sp = w * 0.2;
+---
+<div class={`cbox ${soon ? 'soon' : ''}`} style={`--w:${w}px;--h:${h}px;--sp:${sp}px`}>
+  <div class="spine"><span>קליבר · CALIBER</span></div>
+  <div class="front">
+    <img src="/img/caliber_white.png" alt="" width={Math.round(w * 0.5)} />
+    <div class="bt">{title}</div>
+    <div class="bl">{soon ? 'מכירה מוקדמת' : 'גישה מלאה לקורס'}</div>
+  </div>
+</div>
+<style>
+  .cbox { position: relative; width: calc(var(--w) + var(--sp)); height: calc(var(--h) + 16px); filter: drop-shadow(0 16px 18px rgba(0,0,0,.45)); direction: ltr; flex: none; }
+  .spine { position: absolute; left: 0; top: 8px; width: var(--sp); height: var(--h); background: linear-gradient(90deg, #0f1a27, #1c2b3d);
+    transform: skewY(-8deg); transform-origin: right top; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .spine span { writing-mode: vertical-rl; transform: rotate(180deg); color: #c9d6e2; font-weight: 700; font-size: calc(var(--w) * .085); letter-spacing: .08em; white-space: nowrap; }
+  .front { position: absolute; top: 0; left: var(--sp); width: var(--w); height: var(--h); border-radius: 2px 6px 6px 2px; display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between; padding: calc(var(--w) * .085) 8px calc(var(--w) * .07); text-align: center; direction: rtl;
+    background: linear-gradient(160deg, #4a6f99, var(--steel) 45%, #22395a); box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
+  .soon .front { background: linear-gradient(160deg, #8fa3b8, #6c8199 50%, #55687e); }
+  .front img { width: 50%; height: auto; }
+  .bt { color: #fff; font-weight: 900; line-height: 1.15; font-size: calc(var(--w) * .125); }
+  .bl { color: #dfe7ef; font-weight: 700; font-size: calc(var(--w) * .068); }
+</style>

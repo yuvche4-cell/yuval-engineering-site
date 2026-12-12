@@ -1,0 +1,400 @@
+---
+// One page per course. Live courses use the full course template (sheet 102/104),
+// presale courses use the short mustard teaser (sheet 94).
+import Base from '../../layouts/Base.astro';
+import CourseBox from '../../components/CourseBox.astro';
+import Faq from '../../components/Faq.astro';
+import Reviews from '../../components/Reviews.astro';
+import Icon from '../../components/Icon.astro';
+import { COURSES, courseBySlug, upsellFor } from '../../data/courses.js';
+import { SITE } from '../../data/site.js';
+
+export function getStaticPaths() {
+  return COURSES.map((c) => ({ params: { slug: c.slug } }));
+}
+const c = courseBySlug(Astro.params.slug);
+const live = c.status === 'live';
+const AUD = ['מהנדסים', 'הנדסאים', 'מנהלי עבודה', 'מפקחים', 'קבלנים', 'אנשי מקצוע בענף הבנייה'];
+
+// "what you learn": modules -> chapters -> lessons (placeholders until the real syllabus arrives)
+const MODS = [1, 2, 3].map((m) => ({
+  n: m,
+  chapters: [1, 2].map((ch) => ({ n: ch, lessons: [1, 2, 3].map((l) => ({ n: l })) }))
+}));
+const GETS = [
+  { t: `${c.lessons} שיעורים`, s: `${c.hours} שעות של תוכן`, v: 'vl', cap: '[קטע מתוך שיעור]' },
+  { t: 'תרגולים', s: 'לאורך הקורס', v: 'vp', cap: '[תרגול על תכנית]' },
+  { t: 'קובץ חישוב', s: 'חישוב אוטומטי של כמויות ברזל', v: 'vx', cap: '[הקובץ בפעולה]' },
+  { t: 'קהילת וואטסאפ', s: 'סגורה לתלמידי הקורס', v: 'vw', cap: '[צילום מסך של הקבוצה]' },
+  { t: 'תעודת סיום', s: 'בסוף הקורס', v: 'vc', cap: '[התעודה]' }
+];
+const FAQ = [
+  { q: 'אפשר לשלם בתשלומים?', a: '[כן, עד X תשלומים. כל המידע על תשלומים והנחות מרוכז כאן]' },
+  { q: 'איך משלמים, ומה אמצעי התשלום?', a: '[אמצעי התשלום של מערכת הסליקה]' },
+  { q: '[שאלה על הקורס]', a: '[תשובה קצרה]' },
+  { q: '[שאלה על הקורס]', a: '[תשובה קצרה]' }
+];
+const bundle = live ? upsellFor(c.slug) : null;
+const title = `${c.title} · אקדמיית קליבר`;
+---
+<Base title={title} active="academy" bodyClass={live ? 'course' : 'course presale'} description={`${c.title}: קורס של אקדמיית קליבר, האקדמיה הדיגיטלית של ענף הבנייה.`}>
+  {live ? (
+    <>
+      <!-- 1 · opening -->
+      <section class="band paper c-open">
+        <div class="wrap">
+          <nav class="crumbs" aria-label="מיקום בדף"><a href="/academy/">קורסים</a> ‹ <span>{c.title}</span></nav>
+          <div class="academy-title"><div class="an">{SITE.academy}</div><div class="at">{SITE.slogan}</div></div>
+          <div class="hero">
+            <div class="ht">
+              <span class="chip ok big">זמין לרכישה</span>
+              <h1 class="ch1">{c.title}</h1>
+              <p class="para">{c.intro}</p>
+              <ul class="facts"><li>{c.modules} מודולים</li><li>{c.lessons} שיעורים</li><li>{c.hours} שעות</li><li>תעודת סיום</li></ul>
+              <div class="btn-row"><button class="btn btn-out" type="button" data-open="syllabus"><Icon name="doc" />לסילבוס המלא</button></div>
+            </div>
+            <div class="hv">
+              <div class="media"><button class="play" type="button" aria-label="הפעלת הסרטון"></button><span class="cap">יובל מסביר על הקורס · [וידאו ערוך עם קטעים מתוך הקורס]</span></div>
+              <div class="buyrow"><b class="price">{c.price} ₪</b><a class="btn btn-mus" href={SITE.registerUrl} data-open="upsell">להצטרפות לקורס</a></div>
+              <p class="bnd"><b>חסכו ברכישה כבאנדל:</b> הקורס הזה + קורס משלים במחיר מוזל <a href="/academy/#bundles">לבאנדלים ←</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 · who it's for -->
+      <section class="band">
+        <div class="wrap"><h2 class="h2 sh">למי הקורס מתאים</h2><ul class="aud">{AUD.map((a) => <li>{a}</li>)}</ul></div>
+      </section>
+
+      <!-- 3 · what you learn -->
+      <section class="band white">
+        <div class="wrap">
+          <h2 class="h2 sh">מה לומדים בקורס</h2>
+          <div class="learn">
+            <div class="lcol">
+              <div class="media"><button class="play" type="button" aria-label="הפעלת הסרטון"></button><span class="cap">סרטון ממוקד: יובל מסביר מה לומדים בקורס</span></div>
+              <p class="lsub">רוצים את כל הפרטים? הקורס מחולק למודולים, ובכל מודול כמה פרקים. השיעור הראשון פתוח לצפייה חינם.</p>
+              <div class="btn-row"><button class="btn btn-out btn-sm" type="button" data-open="syllabus"><Icon name="download" size={18} />להורדת הסילבוס המלא</button></div>
+            </div>
+            <div class="mods">
+              {MODS.map((m, mi) => (
+                <details class="mod" open={mi === 0}>
+                  <summary><b>מודול {m.n}</b><span>[שם המודול]</span><em>[מספר פרקים]</em><i aria-hidden="true"></i></summary>
+                  <div class="chs">
+                    {m.chapters.map((ch, ci) => (
+                      <details class="chp" open={mi === 0 && ci === 0}>
+                        <summary><b>פרק {ch.n}</b><span>[שם הפרק]</span><i aria-hidden="true"></i></summary>
+                        <ul class="ls">
+                          {ch.lessons.map((l, li) => (
+                            <li>
+                              {mi === 0 && ci === 0 && li === 0
+                                ? <button class="free" type="button" data-open="free"><Icon name="play" size={12} />צפייה חינם</button>
+                                : <span class="lk" title="נפתח אחרי ההצטרפות"><Icon name="lock" size={15} /></span>}
+                              <span>[שיעור {l.n}]</span><em>[דקות]</em>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ))}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 · what you get -->
+      <section class="band steel">
+        <div class="wrap">
+          <h2 class="h2 sh">מה מקבלים בקורס</h2>
+          <div class="gets">
+            {GETS.map((g) => (
+              <div class="gt">
+                <div class={`gv ${g.v}`}><span class="gvi">{g.cap}</span><span class="loop" aria-hidden="true"></span></div>
+                <b>{g.t}</b><span>{g.s}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 · reviews + buy again -->
+      <section class="band white">
+        <div class="wrap"><h2 class="h2 sh">מה אומרים בוגרי הקורס</h2></div>
+        <Reviews />
+        <div class="wrap botcta">
+          <h3 class="h3">מוכנים להתחיל?</h3>
+          <div class="buyrow c"><b class="price">{c.price} ₪</b><a class="btn btn-mus" href={SITE.registerUrl} data-open="upsell">להצטרפות לקורס</a></div>
+          <p class="bnd c"><b>חסכו ברכישה כבאנדל:</b> הקורס הזה + קורס משלים במחיר מוזל <a href="/academy/#bundles">לבאנדלים ←</a></p>
+        </div>
+      </section>
+
+      <!-- 6 · FAQ -->
+      <section class="band cfaq">
+        <div class="wrap"><h2 class="h2 sh">שאלות על הקורס</h2><Faq items={FAQ} /></div>
+      </section>
+
+      <!-- syllabus window (with download) -->
+      <dialog class="modal wide" id="syllabus" aria-labelledby="syl-t">
+        <button class="modal-x" type="button" data-close aria-label="סגירה">×</button>
+        <div class="modal-in">
+          <div class="kick">סילבוס הקורס</div>
+          <h2 class="h3" id="syl-t">{c.title}</h2>
+          <p class="muted syl-facts">{c.modules} מודולים · {c.lessons} שיעורים · {c.hours} שעות · תעודת סיום</p>
+          <ol class="syl">
+            {MODS.map((m) => (
+              <li><b>מודול {m.n}: [שם המודול]</b><span>{m.chapters.map((ch) => `פרק ${ch.n}: [שם הפרק]`).join(' · ')}</span></li>
+            ))}
+          </ol>
+          <div class="btn-row"><a class="btn btn-steel" href="#syllabus-pdf" data-pdf><Icon name="download" size={18} />להורדת הסילבוס (PDF)</a><span class="muted small">[קובץ הסילבוס יגיע מיובל]</span></div>
+        </div>
+      </dialog>
+
+      <!-- first lesson, free to watch -->
+      <dialog class="modal wide" id="free" aria-labelledby="free-t">
+        <button class="modal-x" type="button" data-close aria-label="סגירה">×</button>
+        <div class="modal-in center">
+          <div class="kick">צפייה חינם</div>
+          <h2 class="h3" id="free-t">[שיעור 1]: [שם השיעור]</h2>
+          <div class="media free-v"><button class="play" type="button" aria-label="הפעלת השיעור"></button><span class="cap">[השיעור הראשון בקורס]</span></div>
+          <div class="buyrow c"><b class="price">{c.price} ₪</b><button class="btn btn-mus" type="button" data-open="upsell">להצטרפות לקורס</button></div>
+        </div>
+      </dialog>
+
+      <!-- bundle offer right after "להצטרפות לקורס" (sheet 104): both answers continue to registration -->
+      <dialog class="modal" id="upsell" aria-labelledby="up-t">
+        <button class="modal-x" type="button" data-close aria-label="סגירה">×</button>
+        <div class="modal-in center up">
+          <span class="chip pre">הצעה מיוחדת לפני ההרשמה</span>
+          <h2 class="h3" id="up-t">רוצים לחסוך? קחו אותו בבאנדל</h2>
+          <div class="up-boxes">
+            <CourseBox title={c.title} w={92} />
+            <span class="plus" aria-hidden="true"><Icon name="plus" size={18} sw={3} /></span>
+            <CourseBox title="[קורס משלים]" w={92} />
+          </div>
+          <p class="muted">{c.title} + [קורס משלים]</p>
+          <div class="up-price"><b>[מחיר באנדל] ₪</b><s>[מחיר רגיל] ₪</s></div>
+          <div class="save">חוסכים [סכום] ₪</div>
+          <div class="up-btns">
+            <a class="btn btn-mus" href={SITE.registerUrl} data-product={bundle ? `bundle-${bundle.key}` : 'bundle'}>כן, אני רוצה את הבאנדל</a>
+            <a class="btn btn-ink" href={SITE.registerUrl} data-product={c.slug}>לא תודה, רק הקורס הזה</a>
+          </div>
+        </div>
+      </dialog>
+    </>
+  ) : (
+    <>
+      <!-- 1 · opening (presale, mustard world) -->
+      <section class="band c-open pre">
+        <div class="wrap">
+          <nav class="crumbs" aria-label="מיקום בדף"><a href="/academy/">קורסים</a> ‹ <span>{c.title}</span></nav>
+          <div class="academy-title"><div class="an">{SITE.academy}</div><div class="at">{SITE.slogan}</div></div>
+          <div class="redb">מכירה מוקדמת</div>
+          <div class="hero">
+            <div class="ht">
+              <span class="chip pre big">זמין במכירה מוקדמת</span>
+              <h1 class="ch1">{c.title}</h1>
+              <p class="para">{c.intro}</p>
+              <ul class="facts"><li>פתיחה משוערת: {c.opens}</li><li>{c.modules} מודולים</li><li>תעודת סיום</li></ul>
+              <div class="btn-row"><button class="btn btn-out btn-sm" type="button" data-open="notify"><Icon name="bell" size={18} />עדכנו אותי כשנפתח</button></div>
+            </div>
+            <div class="hv">
+              <div class="media dark"><button class="play" type="button" aria-label="הפעלת הסרטון"></button><span class="cap">יובל מסביר מה צפוי בקורס ומה ילמדו בו</span></div>
+              <div class="buyrow"><span class="price"><s>{c.fullPrice} ₪</s><b>{c.price} ₪</b></span><a class="btn btn-ink" href={SITE.registerUrl} data-product={c.slug}>לרכישה מוקדמת</a></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 · what buying in presale means -->
+      <section class="band xpl">
+        <div class="wrap">
+          <h2 class="h2 sh">מה זה אומר לקנות במכירה מוקדמת?</h2>
+          <div class="xp">
+            <div class="xi"><span class="xic" aria-hidden="true">₪</span><b>מחיר נמוך יותר</b><span>מי שמצטרף עכשיו, לפני שהקורס עולה, משלם {c.price} ₪ במקום {c.fullPrice} ₪. המחיר הזה תקף רק עד הפתיחה.</span></div>
+            <div class="xi"><span class="xic" aria-hidden="true"><Icon name="calendar" size={20} /></span><b>מועד פתיחה משוער: {c.opens}</b><span>הקורס נמצא בשלבי צילום ועריכה. אנחנו עושים הכל כדי לעמוד בתאריך, אבל ייתכנו עיכובים. אם המועד ישתנה, תקבלו על כך הודעה.</span></div>
+            <div class="xi"><span class="xic" aria-hidden="true"><Icon name="bell" size={20} /></span><b>מעדכנים אתכם לאורך הדרך</b><span>רוכשים מוקדם מקבלים עדכונים במייל ובוואטסאפ, וגישה מלאה לקורס ביום שהוא נפתח.</span></div>
+            <div class="xi"><span class="xic" aria-hidden="true"><Icon name="undo" size={20} /></span><b>ביטול והחזר</b><span>[תנאי ביטול לפני הפתיחה ובמקרה של עיכוב. לנסח עם עורך דין]</span><a href="/refunds/">למדיניות הביטול</a></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 · who it's for -->
+      <section class="band audb">
+        <div class="wrap"><h2 class="h2 sh">למי הקורס מתאים</h2><ul class="aud">{AUD.map((a) => <li>{a}</li>)}</ul></div>
+      </section>
+
+      <!-- 4 · reviews from the active courses + buy -->
+      <section class="band xpl">
+        <div class="wrap"><h2 class="h2 sh">מה אומרים בוגרי הקורסים שלנו</h2><p class="ssub">עד שיהיו בוגרים לקורס הזה, מוצגות המלצות מהקורסים שכבר פעילים</p></div>
+        <Reviews />
+        <div class="wrap botcta">
+          <h3 class="h3">רוצים להיות הראשונים שמקבלים את הקורס?</h3>
+          <div class="buyrow c"><span class="price"><s>{c.fullPrice} ₪</s><b>{c.price} ₪</b></span><a class="btn btn-ink" href={SITE.registerUrl} data-product={c.slug}>לרכישה מוקדמת</a></div>
+        </div>
+      </section>
+
+      <!-- "notify me when it opens" (goes to a Rav Messer list later) -->
+      <dialog class="modal" id="notify" aria-labelledby="nt-t">
+        <button class="modal-x" type="button" data-close aria-label="סגירה">×</button>
+        <div class="modal-in">
+          <h2 class="h3" id="nt-t">עדכנו אותי כשהקורס נפתח</h2>
+          <p class="muted" style="margin:6px 0 18px">{c.title}</p>
+          <form class="form" data-demo>
+            <div class="form-body form">
+              <div class="field"><label for="nt-name">שם</label><input id="nt-name" name="name" autocomplete="name" required /></div>
+              <div class="field"><label for="nt-contact">טלפון או מייל</label><input id="nt-contact" name="contact" required /></div>
+              <label class="check"><input type="checkbox" name="consent" required /><span>אני מאשר/ת לקבל עדכונים מאקדמיית קליבר</span></label>
+              <button class="btn btn-ink" type="submit">עדכנו אותי</button>
+            </div>
+            <div class="form-ok">תודה! נעדכן אתכם ברגע שהקורס נפתח.</div>
+          </form>
+        </div>
+      </dialog>
+    </>
+  )}
+
+  <Fragment slot="mbar">
+    {live
+      ? <a class="btn btn-mus" href={SITE.registerUrl} data-open="upsell">להצטרפות לקורס · {c.price} ₪</a>
+      : <a class="btn btn-ink" href={SITE.registerUrl} data-product={c.slug}>לרכישה מוקדמת · {c.price} ₪</a>}
+  </Fragment>
+</Base>
+
+<style>
+  /* opening */
+  .c-open { padding-top: clamp(16px, 2.4vw, 28px); }
+  .c-open .academy-title { padding-top: clamp(12px, 2vw, 22px); margin-bottom: clamp(28px, 4.4vw, 56px); }
+  .c-open.pre { background: #F5DFA6; }
+  .c-open.pre .academy-title { margin-bottom: 14px; }
+  .redb { text-align: center; color: var(--red); font-weight: 900; font-size: clamp(27px, 3.6vw, 46px); letter-spacing: .5px; line-height: 1.25;
+    border-block: 3px solid var(--red); padding: 8px 0; margin: 0 0 clamp(22px, 3vw, 34px); }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(24px, 3.6vw, 48px); align-items: center; }
+  .ht { display: flex; flex-direction: column; align-items: flex-start; }
+  .chip.big { font-size: 15px; padding: 3px 13px; }
+  .chip.pre.big { font-size: 17px; padding: 3px 15px; font-weight: 800; }
+  .ch1 { font-size: clamp(32px, 4vw, 50px); font-weight: 900; line-height: 1.08; margin: 12px 0 14px; }
+  .para { font-size: clamp(16px, 1.5vw, 19px); color: #3c4a5c; margin-bottom: 16px; }
+  .facts { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .facts li { background: #fff; border: 1.5px solid var(--light); border-radius: 16px; padding: 2px 12px; font-weight: 700; font-size: 15px; }
+  .pre .facts li { background: var(--cream); border-color: #c9a24a; }
+  .hv { display: flex; flex-direction: column; gap: 14px; }
+  .media.dark { background: linear-gradient(135deg, #2a3a4f, var(--ink)); }
+  .buyrow { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .buyrow.c { justify-content: center; gap: 28px; }
+  .price { font-size: clamp(26px, 2.6vw, 32px); font-weight: 900; white-space: nowrap; display: flex; align-items: baseline; gap: 10px; }
+  .price s { font-size: 18px; color: #8a8577; font-weight: 700; }
+  .bnd { background: var(--cream); border: 1.5px dashed var(--mustard); border-radius: 10px; padding: 9px 14px; font-size: 15px; color: #3c4a5c; }
+  .bnd a { color: var(--steel); font-weight: 800; white-space: nowrap; }
+  .bnd.c { max-width: 600px; margin-inline: auto; text-align: center; }
+
+  /* common section heads */
+  .sh { margin-bottom: 18px; }
+  .ssub { color: var(--muted); margin: -8px 0 22px; }
+  .aud { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .aud li { background: #fff; border-radius: 12px; padding: 11px 20px; font-weight: 800; font-size: 18px; border-right: 5px solid var(--mustard); }
+  .pre ~ .audb .aud li, .audb .aud li { border-right-color: var(--ink); }
+
+  /* what you learn */
+  .learn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 30px; align-items: start; }
+  .lsub { color: var(--muted); margin: 14px 0 12px; }
+  .mods { display: grid; gap: 8px; }
+  .mod { border: 2px solid var(--steel); border-radius: 12px; overflow: hidden; background: #fff; }
+  .mod > summary { display: flex; align-items: center; gap: 14px; padding: 13px 18px; font-size: 18px; cursor: pointer; list-style: none; }
+  .mod > summary::-webkit-details-marker, .chp > summary::-webkit-details-marker { display: none; }
+  .mod > summary b { color: var(--steel); }
+  .mod > summary em { margin-right: auto; font-style: normal; color: #6b7a8c; font-size: 15px; }
+  .mod > summary i, .chp > summary i { font-style: normal; width: 18px; height: 18px; position: relative; flex: none; }
+  .mod > summary i::before, .mod > summary i::after, .chp > summary i::before, .chp > summary i::after { content: ''; position: absolute; inset: 50% 0 auto; height: 3px; margin-top: -1.5px; background: currentColor; border-radius: 2px; transition: transform .2s; }
+  .mod > summary i::after, .chp > summary i::after { transform: rotate(90deg); }
+  .mod[open] > summary i::after, .chp[open] > summary i::after { transform: rotate(0deg); }
+  .mod > summary i { color: var(--steel); }
+  .mod[open] > summary { background: var(--steel); color: #fff; }
+  .mod[open] > summary b, .mod[open] > summary i { color: var(--mustard); }
+  .mod[open] > summary em { color: #dfe7ef; }
+  .chs { padding: 8px 10px 10px; display: grid; gap: 6px; }
+  .chp { border: 1.5px solid #d8d2c6; border-radius: 10px; overflow: hidden; }
+  .chp > summary { display: flex; gap: 10px; align-items: center; padding: 9px 14px; font-size: 16px; cursor: pointer; list-style: none; }
+  .chp > summary b { color: var(--steel); }
+  .chp > summary i { margin-right: auto; color: var(--steel); width: 14px; height: 14px; }
+  .chp[open] > summary { background: #eef2f6; }
+  .ls { list-style: none; margin: 0; padding: 0; }
+  .ls li { display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-top: 1px solid #e6e1d8; font-size: 16px; }
+  .ls em { margin-right: auto; font-style: normal; color: #8a8577; }
+  .free { display: inline-flex; align-items: center; gap: 5px; background: var(--mustard); border: 0; border-radius: 10px; padding: 1px 10px; font-weight: 800; font-size: 13px; cursor: pointer; }
+  .lk { color: #8a8577; display: inline-flex; }
+
+  /* what you get */
+  .gets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .gt { background: rgba(255,255,255,.1); border-radius: 14px; padding: 16px 12px 18px; text-align: center; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+  .gt b { font-size: 18px; margin-top: 6px; }
+  .gt > span { font-size: 14px; color: #d5e0ea; }
+  .gv { width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; position: relative; display: grid; place-items: center; overflow: hidden; }
+  .gv.vl { background: linear-gradient(135deg, #6f8fb3, #2c4a6c); }
+  .gv.vp { background: repeating-linear-gradient(0deg, #f3efe6 0 14px, #e2dccf 14px 15px), #f3efe6; }
+  .gv.vx { background: repeating-linear-gradient(90deg, transparent 0 30px, #dfe6ec 30px 31px), repeating-linear-gradient(0deg, #fff 0 14px, #dfe6ec 14px 15px); }
+  .gv.vw { background: #ECE5DD; }
+  .gv.vc { background: #fbf7ee; box-shadow: inset 0 0 0 4px var(--mustard); }
+  .gvi { font-size: 13px; font-weight: 700; color: var(--ink); background: rgba(255,255,255,.88); border-radius: 6px; padding: 2px 8px; position: relative; z-index: 1; }
+  /* hint that each tile will be a short looping clip */
+  .loop { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%); transform: translateX(-100%); animation: sweep 3.2s ease-in-out infinite; }
+  @keyframes sweep { 60%, 100% { transform: translateX(100%); } }
+  @media (prefers-reduced-motion: reduce) { .loop { display: none; } }
+
+  .cfaq :global(.faq) { margin-inline: 0 auto; }
+  .botcta { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 34px; text-align: center; }
+  .botcta .h3 { font-size: clamp(24px, 2.6vw, 30px); font-weight: 900; }
+
+  /* presale */
+  .xpl { background: var(--cream); }
+  .audb { background: #FBEFCF; }
+  .xp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .xi { background: #fff; border-radius: 16px; padding: 20px 18px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; box-shadow: 0 2px 10px rgba(28,43,61,.06); }
+  .xic { width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--mustard); display: grid; place-items: center; font-weight: 900; font-size: 19px; }
+  .xi b { font-size: 19px; line-height: 1.25; }
+  .xi span:not(.xic) { color: var(--muted); font-size: 15px; }
+  .xi a { color: var(--steel); font-weight: 800; font-size: 15px; }
+
+  /* dialogs */
+  .modal.wide { width: min(760px, calc(100vw - 32px)); }
+  .syl-facts { margin: 4px 0 16px; }
+  .syl { margin: 0 0 20px; padding: 0 22px 0 0; display: grid; gap: 10px; }
+  .syl li b { display: block; }
+  .syl li span { color: var(--muted); font-size: 15px; }
+  .small { font-size: 14px; }
+  .free-v { margin: 14px 0 18px; }
+  .up .chip { font-size: 14px; }
+  .up .h3 { margin: 12px 0 14px; font-weight: 900; }
+  .up-boxes { display: flex; justify-content: center; align-items: center; gap: 4px; direction: ltr; margin-bottom: 12px; }
+  .plus { width: 34px; height: 34px; border-radius: 50%; background: var(--mustard); color: var(--ink); display: grid; place-items: center; flex: none; margin: 0 4px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .up-price { display: flex; justify-content: center; align-items: baseline; gap: 10px; margin-top: 8px; }
+  .up-price b { font-size: clamp(28px, 4vw, 36px); font-weight: 900; }
+  .up-price s { color: #8a8577; font-weight: 700; }
+  .save { color: var(--ok); font-weight: 800; margin: 2px 0 18px; }
+  .up-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .up-btns .btn { white-space: normal; padding: 13px 14px; border-radius: 12px; }
+
+  @media (max-width: 980px) {
+    .hero, .learn { grid-template-columns: 1fr; }
+    .gets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .xp { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 700px) {
+    /* mobile: headings, chips and buttons centred */
+    .ht { align-items: center; text-align: center; }
+    .facts, .aud { justify-content: center; }
+    .aud li { font-size: 15px; padding: 9px 14px; }
+    .buyrow { justify-content: center; gap: 18px; }
+    .bnd { text-align: center; }
+    .lcol { text-align: center; }
+    .gets { grid-template-columns: 1fr 1fr; }
+    .gt:last-child { grid-column: 1 / -1; }
+    .gt:last-child .gv { width: calc(50% - 7px); }
+    .xp { grid-template-columns: 1fr; }
+    .xi { align-items: center; text-align: center; }
+    .mod > summary { flex-wrap: wrap; font-size: 15px; gap: 6px 10px; }
+    .up-btns { grid-template-columns: 1fr; }
+  }
+</style>

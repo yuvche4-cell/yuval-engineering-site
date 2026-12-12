@@ -1,0 +1,51 @@
+---
+// Premium community: "under construction" teaser + notify-me form (sheet 96/77)
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+const items = [['chat', 'פורום מקצועי'], ['star', 'תכנים פרימיום'], ['cap', 'הרצאות'], ['video', 'זום שבועי']];
+---
+<Base title="קהילת פרימיום · בקרוב" active="community" bodyClass="presale" description="קהילת הפרימיום של Yuval Engineering: פורום מקצועי, תכנים פרימיום, הרצאות וזומים שבועיים. נפתחת בקרוב.">
+  <section class="band cm">
+    <div class="wrap">
+      <div class="stamp" aria-hidden="true"><span>עמוד בבנייה</span></div>
+      <h1 class="h1">קהילת פרימיום</h1>
+      <p class="para">אנחנו בונים כאן קהילה סגורה: פורום מקצועי, תכנים פרימיום, הרצאות וזומים שבועיים, במנוי חודשי קבוע.</p>
+      <ul class="its">{items.map(([ic, t]) => <li><Icon name={ic} size={30} sw={1.8} /><b>{t}</b></li>)}</ul>
+      <h2 class="h3 soon">הקהילה תיפתח בקרוב</h2>
+      <form class="form nf" data-demo>
+        <div class="form-body form">
+          <div class="nrow">
+            <div class="field"><label for="c-name">שם</label><input id="c-name" name="name" autocomplete="name" required /></div>
+            <div class="field"><label for="c-contact">טלפון או מייל</label><input id="c-contact" name="contact" required /></div>
+            <button class="btn btn-ink" type="submit">עדכנו אותי כשנפתח</button>
+          </div>
+          <label class="check"><input type="checkbox" name="consent" required /><span>אני מאשר/ת לקבל עדכונים מאקדמיית קליבר</span></label>
+        </div>
+        <div class="form-ok">תודה! נעדכן אתכם ברגע שהקהילה נפתחת.</div>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cm { background: #F5DFA6; text-align: center; padding-block: clamp(46px, 6vw, 80px); }
+  .stamp { display: flex; justify-content: center; margin-bottom: clamp(22px, 3vw, 34px); }
+  .stamp span { transform: rotate(-7deg); color: var(--red); font-weight: 900; font-size: clamp(36px, 5vw, 64px); border-block: 4px solid var(--red); padding: 4px clamp(18px, 3vw, 40px); letter-spacing: 1px; line-height: 1.2; }
+  .h1 { font-weight: 900; margin-bottom: 14px; }
+  .para { font-size: clamp(17px, 1.8vw, 22px); color: #3c4a5c; max-width: 760px; margin: 0 auto 30px; }
+  .its { list-style: none; margin: 0 0 clamp(30px, 4vw, 44px); padding: 0; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  .its li { background: var(--cream); border-radius: 16px; padding: 18px 22px; width: 170px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 18px; color: var(--ink); }
+  .its li :global(svg) { color: var(--steel); }
+  .soon { font-size: clamp(24px, 2.6vw, 30px); font-weight: 900; margin-bottom: 16px; }
+  .nf { max-width: 760px; margin: 0 auto; text-align: right; }
+  .nrow { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; }
+  .nrow .btn { height: 50px; border-radius: 12px; }
+  .nf .check { justify-content: center; }
+  .nf .field input { border-color: #d9bd78; }
+  .nf .form-ok { text-align: center; }
+  @media (max-width: 700px) {
+    .its li { width: calc(50% - 8px); padding: 14px 10px; font-size: 16px; }
+    .nrow { grid-template-columns: 1fr; }
+    .nf .check { justify-content: flex-start; }
+  }
+</style>

@@ -1,0 +1,107 @@
+---
+import '@fontsource-variable/heebo';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { ICONS } from '../data/icons.js';
+import { waLink } from '../data/site.js';
+const {
+  title = 'Yuval Engineering · אקדמיית קליבר',
+  description = 'Yuval Engineering ואקדמיית קליבר: קורסים מקצועיים, מעשיים וממוקדים למהנדסים, הנדסאים, מנהלי עבודה, מפקחים ואנשי ענף הבנייה.',
+  active = '',
+  bodyClass = '',
+  wa = true,
+  mbar = true
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href="/img/icon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="he_IL" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta name="theme-color" content="#F7F4EF" />
+  <slot name="head" />
+</head>
+<body class={bodyClass}>
+  <a class="sr" href="#main">דלגו לתוכן</a>
+  <Header active={active} />
+  <main id="main"><slot /></main>
+  <Footer />
+  {wa && (
+    <a class="wa-float" href={waLink()} target="_blank" rel="noopener" aria-label="וואטסאפ">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS.whatsapp.path} /></svg>וואטסאפ
+    </a>
+  )}
+  <dialog class="modal" id="reg-note" aria-labelledby="reg-note-t">
+    <button class="modal-x" type="button" data-close aria-label="סגירה">×</button>
+    <div class="modal-in center">
+      <h2 class="h3" id="reg-note-t">כאן ייפתח דף ההרשמה והתשלום</h2>
+      <p class="muted" style="margin:12px 0 20px">דף ההרשמה ודף הסליקה הם של מערכת הסליקה שלך, והקישור יחובר כאן בהמשך. אחרי התשלום רב מסר שולח את אישור הרכישה.</p>
+      <button class="btn btn-ink" type="button" data-close>הבנתי</button>
+    </div>
+  </dialog>
+  {mbar && (
+    <div class="mbar">
+      <slot name="mbar"><a class="btn btn-mus" href="/academy/">לכל הקורסים</a></slot>
+      <a class="btn btn-wa" href={waLink()} target="_blank" rel="noopener">וואטסאפ</a>
+    </div>
+  )}
+  <script>
+    // mobile menu
+    const ham = document.querySelector('.ham');
+    ham?.addEventListener('click', () => {
+      const open = document.body.classList.toggle('menu-open');
+      ham.setAttribute('aria-expanded', String(open));
+    });
+    // courses dropdown: click/keyboard support (hover is CSS)
+    document.querySelectorAll('[data-drop]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const li = b.closest('.has-drop');
+        const open = li?.classList.toggle('open');
+        b.setAttribute('aria-expanded', String(!!open));
+      });
+    });
+    document.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      document.querySelectorAll('.has-drop.open').forEach((li) => { if (!li.contains(t)) li.classList.remove('open'); });
+    });
+    // dialogs (a button inside an open dialog closes it before opening the next one)
+    const openDialog = (id: string, from?: Element | null) => {
+      const d = document.getElementById(id) as HTMLDialogElement | null;
+      if (!d) return false;
+      (from?.closest('dialog[open]') as HTMLDialogElement | null)?.close();
+      d.showModal();
+      return true;
+    };
+    document.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => {
+      b.addEventListener('click', (e) => { if (openDialog(b.dataset.open || '', b)) e.preventDefault(); });
+    });
+    // registration / checkout is not connected yet: explain instead of jumping nowhere
+    document.querySelectorAll<HTMLAnchorElement>('a[href="#register-placeholder"]').forEach((a) => {
+      if (a.dataset.open) return;
+      a.addEventListener('click', (e) => { e.preventDefault(); openDialog('reg-note', a); });
+    });
+    document.querySelectorAll('dialog.modal').forEach((d) => {
+      d.addEventListener('click', (e) => { if (e.target === d) (d as HTMLDialogElement).close(); });
+      d.querySelectorAll('[data-close]').forEach((x) => x.addEventListener('click', () => (d as HTMLDialogElement).close()));
+    });
+    // forms: until the Rav Messer / email connection is made, show the success state locally
+    document.querySelectorAll<HTMLFormElement>('form[data-demo]').forEach((f) => {
+      f.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!f.reportValidity()) return;
+        f.classList.add('sent');
+      });
+    });
+  </script>
+</body>
+</html>

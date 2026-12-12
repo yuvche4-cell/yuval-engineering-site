@@ -1,0 +1,157 @@
+---
+// Opening animation (homepage, once per visit, skippable).
+// Part 1 is a rendered video (hand sketches the building on graph paper, it turns to concrete,
+// the floors are painted and fold into the logo icon). The video ends on the icon alone.
+// Part 2 runs live in the page so it fits every screen: the words write in, Caliber joins,
+// then both logos fly to their places in the header and the first screen builds up.
+// The geometry below is the video's own (1280x720 frame, logo at font size 58).
+---
+<div id="intro" class="intro" aria-hidden="true">
+  <video id="intro-video" muted playsinline preload="auto" poster="/video/intro-poster.jpg">
+    <source src="/video/intro.mp4" type="video/mp4" />
+  </video>
+  <div class="i-stage">
+    <img class="i-ye" src="/img/logo-light.svg" alt="" />
+    <span class="i-div"></span>
+    <img class="i-cal" src="/img/caliber_ink.png" alt="" />
+  </div>
+  <button class="i-skip" type="button">דלגו ›</button>
+</div>
+
+<style is:global>
+  .intro { display: none; }
+  html.intro-run .intro { display: block; position: fixed; inset: 0; z-index: 100; background: var(--intro-bg, #EDE8DF); overflow: hidden; }
+  html.intro-run, html.intro-run body { overflow: hidden; }
+  html.intro-run .hdr .ye, html.intro-run .hdr .cal { visibility: hidden; }
+  .intro video { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: var(--vw, 100vw); height: var(--vh, 56.25vw); max-width: none; object-fit: cover; }
+  .intro.portrait video { -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); }
+  .i-stage { position: absolute; inset: 0; pointer-events: none; }
+  .i-ye, .i-cal, .i-div { position: absolute; left: 0; top: 0; transform-origin: 0 0; opacity: 0; max-width: none; }
+  .i-div { background: var(--ink); }
+  .i-skip { position: absolute; bottom: 22px; left: 26px; z-index: 2; font: inherit; font-size: 15px; font-weight: 700; color: #4f5d6d; background: rgba(247,244,239,.82);
+    border: 1.5px solid rgba(60,70,80,.25); border-radius: 18px; padding: 5px 14px; cursor: pointer; }
+  .intro.fade { transition: background-color .6s ease; background: transparent !important; }
+  .intro.fade video { opacity: 0; transition: opacity .2s; }
+  .intro.fade .i-skip { opacity: 0; transition: opacity .3s; }
+  /* first-screen build after the intro */
+  .hero-txt > * { transition: opacity .6s ease, transform .6s ease; }
+  .hero-txt > :nth-child(2) { transition-delay: .12s; }
+  .hero-txt > :nth-child(3) { transition-delay: .24s; }
+  html.intro-run:not(.hero-go) .hero-txt > * { opacity: 0; transform: translateY(18px); }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const box = document.getElementById('intro') as HTMLElement;
+  const vid = document.getElementById('intro-video') as HTMLVideoElement;
+  const ye = box.querySelector('.i-ye') as HTMLImageElement;
+  const cal = box.querySelector('.i-cal') as HTMLImageElement;
+  const dv = box.querySelector('.i-div') as HTMLElement;
+  const skip = box.querySelector('.i-skip') as HTMLButtonElement;
+
+  // video frame geometry (1280x720): YE lockup centred, Caliber beside it after YE shifts left
+  const F = { w: 1280, h: 720, yeW: 585.13, yeH: 122.96, iconW: 110.53, gap: 31.9, calH: 110.2, calAR: 2198 / 829 };
+  const ease = (x: number) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const P = (t: number, a: number, b: number) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  let done = false, raf = 0;
+
+  function finish(instant = false) {
+    if (done) return; done = true;
+    cancelAnimationFrame(raf);
+    try { sessionStorage.setItem('yeIntro', '1'); } catch (e) {}
+    root.classList.add('hero-go');
+    const end = () => { root.classList.remove('intro-run'); box.remove(); };
+    if (instant) { end(); return; }
+    box.classList.add('fade');
+    setTimeout(end, 450);
+  }
+  skip.addEventListener('click', () => finish());
+
+  if (root.classList.contains('intro-run')) {
+    let s = 1, ox = 0, oy = 0, portrait = false;
+    const layout = () => {
+      const vw = innerWidth, vh = innerHeight;
+      portrait = vw / vh < 1.05;
+      s = portrait ? Math.min(vw / 640, vh / F.h) : Math.max(vw / F.w, vh / F.h);
+      ox = vw / 2 - (F.w / 2) * s; oy = vh / 2 - (F.h / 2) * s;
+      box.classList.toggle('portrait', portrait);
+      box.style.setProperty('--vw', `${F.w * s}px`);
+      box.style.setProperty('--vh', `${F.h * s}px`);
+    };
+    layout();
+    addEventListener('resize', layout);
+    const X = (x: number) => ox + x * s, Y = (y: number) => oy + y * s;
+
+    // background behind a portrait (letter-boxed) video follows the paper, then the site colour
+    const paper = [239, 237, 231], site = [237, 232, 223];
+    const tick = () => {
+      if (portrait) {
+        const k = P(vid.currentTime, 11.2, 12.15), c = paper.map((v, i) => Math.round(v + (site[i] - v) * k));
+        box.style.setProperty('--intro-bg', `rgb(${c.join(',')})`);
+      }
+      if (!done && !vid.ended) raf = requestAnimationFrame(tick);
+    };
+
+    // part 2: words, Caliber, flight to the header
+    const live = () => {
+      layout();
+      const t0 = performance.now();
+      const yeW = F.yeW * s, yeH = F.yeH * s, gap = F.gap * s, calH = F.calH * s, calW = calH * F.calAR;
+      const iconFrac = F.iconW / F.yeW; // the words start right after the icon
+      // positions in the video frame for desktop, stacked under each other in portrait
+      const A = { x: X(640) - yeW / 2, y: Y(360) - yeH / 2 };
+      const total = yeW + gap + 3 * s + gap + calW;
+      const B = portrait
+        ? { x: A.x, y: A.y - calH * .62, cx: X(640) - calW * .78 / 2, cy: A.y - calH * .62 + yeH + gap * 1.2, cs: .78 }
+        : { x: X(640) - total / 2, y: A.y, cx: X(640) - total / 2 + yeW + gap + 3 * s + gap, cy: Y(360) - calH / 2, cs: 1 };
+      const divY = Y(360) - calH / 2;
+      ye.style.width = `${yeW}px`; cal.style.height = `${calH}px`; cal.style.width = `${calW}px`;
+      ye.style.opacity = '1';
+      const hdrYe = (document.querySelector('.hdr .ye') as HTMLElement).getBoundingClientRect();
+      const hdrCal = (document.querySelector('.hdr .cal') as HTMLElement).getBoundingClientRect();
+      vid.style.opacity = '0';
+      const frame = (now: number) => {
+        const t = (now - t0) / 1000;
+        const kw = ease(P(t, 0, .8)), kh = ease(P(t, .75, 1.3)), kd = ease(P(t, 1.1, 1.45)), kc = ease(P(t, 1.2, 1.8)), kf = ease(P(t, 2.35, 3.35));
+        // words write in from the left, the icon stays
+        ye.style.clipPath = `inset(-10% ${(1 - iconFrac) * 100 * (1 - kw)}% -10% 0)`;
+        let x = A.x + (B.x - A.x) * kh, y = A.y + (B.y - A.y) * kh;
+        const arc = Math.sin(Math.PI * kf) * -18;
+        const sY = hdrYe.width / yeW;
+        const fx = x + (hdrYe.left - x) * kf, fy = y + (hdrYe.top - y) * kf + arc, fs = 1 + (sY - 1) * kf;
+        ye.style.transform = `translate(${fx}px,${fy}px) scale(${fs})`;
+        // divider (desktop: vertical between the logos; portrait: none)
+        if (!portrait) {
+          dv.style.width = `${3 * s}px`; dv.style.height = `${calH}px`;
+          dv.style.transform = `translate(${x + yeW + gap}px,${divY}px) scaleY(${kd})`;
+          dv.style.transformOrigin = '50% 50%';
+          dv.style.opacity = String((kd > 0 ? 1 : 0) * (1 - ease(P(t, 2.35, 2.7))));
+        }
+        // Caliber joins, then flies to the header's right side
+        const cs0 = B.cs, cx0 = B.cx + 40 * s * (1 - kc) * (portrait ? 0 : 1), cy0 = B.cy + (portrait ? 24 * s * (1 - kc) : 0);
+        const sC = hdrCal.height / calH;
+        const cx = cx0 + (hdrCal.left - cx0) * kf, cy = cy0 + (hdrCal.top - cy0) * kf + arc, cs = cs0 + (sC - cs0) * kf;
+        cal.style.opacity = String(kc);
+        cal.style.transform = `translate(${cx}px,${cy}px) scale(${cs})`;
+        if (t > 2.8 && !box.classList.contains('fade')) { box.classList.add('fade'); root.classList.add('hero-go'); }
+        if (t < 3.4) raf = requestAnimationFrame(frame);
+        else finish(true);
+      };
+      raf = requestAnimationFrame(frame);
+    };
+
+    vid.addEventListener('ended', live, { once: true });
+    vid.addEventListener('error', () => finish(true));
+    const start = () => {
+      const p = vid.play();
+      if (p) p.then(() => { raf = requestAnimationFrame(tick); }).catch(() => finish(true));
+    };
+    // give a slow connection a few seconds, then just show the page
+    const giveUp = setTimeout(() => { if (vid.readyState < 3) finish(true); }, 5000);
+    if (vid.readyState >= 3) { clearTimeout(giveUp); start(); }
+    else vid.addEventListener('canplay', () => { clearTimeout(giveUp); start(); }, { once: true });
+  } else {
+    box.remove();
+    root.classList.add('hero-go');
+  }
+</script>

@@ -1,0 +1,24 @@
+---
+import Sq from './Sq.astro';
+import { SITE, DOCS } from '../data/site.js';
+const year = new Date().getFullYear();
+---
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-top">
+      <a href="/" aria-label="Yuval Engineering"><img class="ye ye-logo" src="/img/logo-dark.svg" alt="Yuval Engineering" width="200" height="42" /></a>
+      <div class="ftr-cols">
+        <div><b>האתר</b><a href="/">ראשי</a><a href="/academy/">קורסים</a><a href="/community/">קהילת פרימיום</a></div>
+        <div><b>יובל</b><a href="/about/">אודות</a><a href="/contact/">צור קשר</a></div>
+        <div><b>מידע</b>{DOCS.map((d) => <a href={d.href}>{d.label}</a>)}</div>
+      </div>
+    </div>
+    <div class="socials">
+      <Sq name="instagram" size={40} href={SITE.social.instagram} label="אינסטגרם" />
+      <Sq name="facebook" size={40} href={SITE.social.facebook} label="פייסבוק" />
+      <Sq name="tiktok" size={40} href={SITE.social.tiktok} label="טיקטוק" />
+      <Sq name="youtube" size={40} href={SITE.social.youtube} label="יוטיוב" />
+    </div>
+    <div class="ftr-biz">{SITE.businessLine} · © {year} Yuval Engineering · כל הזכויות שמורות</div>
+  </div>
+</footer>

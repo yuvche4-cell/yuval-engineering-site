@@ -1,0 +1,187 @@
+---
+import Base from '../../layouts/Base.astro';
+import CourseCard from '../../components/CourseCard.astro';
+import CourseBox from '../../components/CourseBox.astro';
+import Faq from '../../components/Faq.astro';
+import Reviews from '../../components/Reviews.astro';
+import Icon from '../../components/Icon.astro';
+import { COURSES, BUNDLES, courseBySlug } from '../../data/courses.js';
+import { SITE } from '../../data/site.js';
+
+const live = COURSES.filter((c) => c.status === 'live');
+const soon = COURSES.filter((c) => c.status !== 'live');
+const faq = [1, 2, 3, 4, 5].map((n) => ({ q: `[שאלה ${n}]`, a: '[תשובה קצרה]' }));
+const gets = [
+  ['users', 'קהילה סגורה לקורס', 'קבוצת וואטסאפ של תלמידי הקורס'],
+  ['award', 'תעודת סיום', 'בסיום הקורס'],
+  ['pencil', 'תרגולים', '[לפי הקורס]'],
+  ['sheet', 'קבצי עבודה', '[למשל קובץ חישוב כמויות]'],
+  ['spark', '[עוד]', '[לפי מה שיובל יקבע]']
+];
+---
+<Base title="קורסים · אקדמיית קליבר" active="academy" description="אקדמיית קליבר, האקדמיה הדיגיטלית של ענף הבנייה: קורסים מקצועיים, מעשיים וממוקדים למהנדסים, הנדסאים, מנהלי עבודה, מפקחים ואנשי ענף הבנייה.">
+  <!-- 1 · title -->
+  <section class="band paper top">
+    <div class="wrap center">
+      <div class="kick">{SITE.academy} · {SITE.academyTagline}</div>
+      <h1 class="h1">{SITE.slogan}</h1>
+      <p class="h2s">מהתכנית לשטח: הידע שעושה את ההבדל</p>
+      <p class="lead">קורסים מקצועיים, מעשיים וממוקדים למהנדסים, הנדסאים, מנהלי עבודה, מפקחים ואנשי ענף הבנייה</p>
+    </div>
+  </section>
+
+  <!-- 2 · courses available now -->
+  <section class="band">
+    <div class="wrap">
+      <div class={live.length === 1 ? 'one' : 'grid3'}>
+        {live.map((c) => <CourseCard c={c} wide={live.length === 1} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · bundles -->
+  <section class="band paper" id="bundles">
+    <div class="wrap">
+      <div class="sec-head center"><h2 class="h2">חסכו ברכישה כבאנדל</h2><p class="sub">קורסים משלימים במחיר משולב בהנחה</p></div>
+      <div class="bks">
+        {BUNDLES.map((b) => (
+          <article class={`bk ${b.featured ? 'all' : ''}`}>
+            {b.featured && <div class="rib">הכי משתלם</div>}
+            <div class="stk">
+              {b.courses.map((s, i) => {
+                const c = courseBySlug(s);
+                return <div class="sbx" style={`z-index:${10 - i}`}><CourseBox title={b.featured ? c.title : '[קורס]'} soon={b.featured && c.status !== 'live'} w={b.courses.length > 3 ? 56 : 70} /></div>;
+              })}
+              <span class="cnt">{b.courses.length} קורסים</span>
+            </div>
+            <h3>{b.title}</h3>
+            <p>{b.featured ? b.note : b.courses.map(() => '[קורס]').join(' + ')}</p>
+            <div class="pp"><s>[מחיר רגיל] ₪</s><b>[מחיר באנדל] ₪</b></div>
+            <a class={`btn ${b.featured ? 'btn-mus' : 'btn-ink'}`} href={SITE.registerUrl}>לרכישת הבאנדל</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · coming soon (early purchase) -->
+  <section class="band soonband">
+    <div class="wrap">
+      <div class="sec-head center"><h2 class="h2">בקרוב באקדמיה</h2><p class="sub">קורסים שבדרך, זמינים כבר עכשיו במכירה מוקדמת</p></div>
+      <div class="grid3">
+        {soon.map((c) => <CourseCard c={c} />)}
+        <div class="ask">
+          <div class="qm" aria-hidden="true">?</div>
+          <h3>איזה קורס חסר לכם?</h3>
+          <p>כתבו לנו איזה נושא הייתם רוצים ללמוד באקדמיה</p>
+          <form class="form" data-demo>
+            <div class="form-body form">
+              <div class="row2">
+                <div class="field"><label for="w-name">שם</label><input id="w-name" name="name" autocomplete="name" required /></div>
+                <div class="field"><label for="w-contact">טלפון או מייל</label><input id="w-contact" name="contact" required /></div>
+              </div>
+              <div class="field"><label for="w-topic">על איזה קורס חשבתם?</label><textarea id="w-topic" name="topic" required></textarea></div>
+              <button class="btn btn-steel" type="submit">שליחה לאקדמיית קליבר ←</button>
+            </div>
+            <div class="form-ok">תודה! הבקשה הגיעה לאקדמיית קליבר.</div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · about the academy -->
+  <section class="band white">
+    <div class="wrap ab">
+      <div class="media"><button class="play" aria-label="הפעלת הסרטון"></button><span class="cap">[סרטון: איך נולד הרעיון]</span></div>
+      <div class="at">
+        <div class="kick">{SITE.academy}</div>
+        <h2 class="h2">[כותרת: למה הקמנו את האקדמיה]</h2>
+        <ul class="story"><li>[איך נולד הרעיון]</li><li>[מה חסר היום בהכשרה של אנשי הענף]</li><li>[למה זה כל כך חשוב]</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · FAQ -->
+  <section class="band">
+    <div class="wrap"><div class="sec-head center"><h2 class="h2">שאלות נפוצות</h2></div><Faq items={faq} /></div>
+  </section>
+
+  <!-- 7 · what every course includes -->
+  <section class="band steel">
+    <div class="wrap">
+      <div class="sec-head center"><h2 class="h2">מה מקבלים בכל קורס</h2></div>
+      <div class="gets">{gets.map(([ic, a, b]) => <div class="gt"><span class="gi" aria-hidden="true"><Icon name={ic} size={26} /></span><b>{a}</b><span>{b}</span></div>)}</div>
+    </div>
+  </section>
+
+  <!-- 8 · reviews -->
+  <section class="band paper">
+    <div class="wrap"><div class="sec-head center"><h2 class="h2">מה אומרים הבוגרים</h2></div></div>
+    <Reviews />
+  </section>
+
+  <!-- 9 · numbers -->
+  <section class="band ink">
+    <div class="wrap nums">
+      <div><b>[מספר]</b><span>בוגרים</span></div>
+      <div><b>[מספר]</b><span>קורסים</span></div>
+      <div><b>[מספר]</b><span>שעות תוכן</span></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .top { padding-top: clamp(40px, 6vw, 72px); }
+  .top .kick { margin-bottom: 10px; }
+  .h2s { font-size: clamp(19px, 2vw, 24px); font-weight: 700; color: var(--muted); margin-top: 10px; }
+  .top .lead { max-width: 760px; margin: 16px auto 0; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+  .one { max-width: 980px; margin-inline: auto; }
+  @media (max-width: 980px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .grid3 { grid-template-columns: 1fr; gap: 18px; } }
+
+  .bks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+  .bk { background: #fff; border: 1.5px solid var(--line); border-radius: 18px; padding: 22px 16px; display: flex; flex-direction: column; gap: 8px; position: relative; text-align: center; align-items: center; }
+  .bk.all { background: var(--steel); color: #fff; border-color: var(--steel); box-shadow: 0 14px 30px rgba(28,43,61,.22); }
+  .bk h3 { font-size: 22px; font-weight: 900; }
+  .bk p { font-size: 15px; color: var(--muted); flex: 1; }
+  .bk.all p { color: #d5e0ea; }
+  .rib { position: absolute; top: -13px; background: var(--mustard); color: var(--ink); font-weight: 800; font-size: 14px; border-radius: 14px; padding: 2px 14px; }
+  .stk { display: flex; justify-content: center; align-items: flex-end; padding: 8px 0 26px; direction: ltr; position: relative; }
+  .sbx { position: relative; filter: drop-shadow(-3px 4px 4px rgba(0,0,0,.25)); }
+  .sbx + .sbx { margin-left: -26px; }
+  .cnt { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); font-size: 13px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .bk.all .cnt { color: #d5e0ea; }
+  .pp s { display: block; color: #8a8577; font-size: 14px; }
+  .bk.all .pp s { color: var(--light); }
+  .pp b { font-size: 26px; font-weight: 900; }
+  .bk .btn { align-self: stretch; }
+  @media (max-width: 980px) { .bks { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 26px; } }
+  @media (max-width: 560px) { .bks { grid-template-columns: 1fr; } }
+
+  .soonband { background: #E6E0D5; }
+  .ask { background: var(--paper); border: 2px dashed var(--steel); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .qm { width: 46px; height: 46px; border-radius: 50%; background: var(--steel); color: #fff; font-weight: 900; font-size: 26px; display: grid; place-items: center; }
+  .ask h3 { font-size: 24px; font-weight: 900; margin-top: 6px; }
+  .ask p { color: var(--muted); margin-bottom: 6px; }
+  .ask .form { gap: 12px; }
+  @media (min-width: 981px) { .ask { grid-column: span 2; } }
+  @media (max-width: 980px) and (min-width: 641px) { .ask { grid-column: 1 / -1; } }
+  .ask .field input { height: 46px; }
+  .ask .field textarea { min-height: 84px; }
+  @media (max-width: 640px) { .ask { text-align: center; align-items: stretch; } .qm { align-self: center; } }
+
+  .ab { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 44px; align-items: center; }
+  .ab .h2 { margin: 6px 0 16px; }
+  .story { list-style: none; margin: 0; padding: 0; border-right: 3px solid var(--mustard); }
+  .story li { padding: 6px 18px; font-size: 18px; }
+  @media (max-width: 860px) { .ab { grid-template-columns: 1fr; gap: 22px; } .at { text-align: center; } .story { border-right: 0; } }
+
+  .gets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .gt { background: rgba(255,255,255,.1); border-radius: 16px; padding: 20px 14px; text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .gt b { font-size: 18px; }
+  .gt span { font-size: 14px; color: #d5e0ea; }
+  .gi { width: 50px; height: 50px; border-radius: 14px; background: var(--mustard); color: var(--ink); display: grid; place-items: center; }
+  @media (max-width: 900px) { .gets { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gt:last-child { grid-column: 1 / -1; } }
+</style>

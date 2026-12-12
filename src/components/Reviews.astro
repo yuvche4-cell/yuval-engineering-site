@@ -1,0 +1,22 @@
+---
+// Graduate reviews sliding sideways on their own (pauses on hover). Placeholders until real reviews arrive.
+const kinds = ['txt', 'vid', 'shot', 'txt', 'vid', 'shot', 'txt'];
+const items = [...kinds, ...kinds]; // doubled for a seamless loop
+---
+<div class="marquee" aria-label="המלצות בוגרים">
+  <div class="track">
+    {items.map((k, i) => (
+      k === 'txt' ? (
+        <figure class="rv txt" aria-hidden={i >= kinds.length ? 'true' : undefined}><div class="q">”</div><div class="ln"></div><div class="ln"></div><div class="ln s"></div><figcaption class="who">[שם בוגר · תפקיד]</figcaption></figure>
+      ) : k === 'vid' ? (
+        <figure class="rv vid" aria-hidden={i >= kinds.length ? 'true' : undefined}><span class="play sm"></span><figcaption class="who">[עדות בווידאו · שם]</figcaption></figure>
+      ) : (
+        <figure class="rv shot" aria-hidden={i >= kinds.length ? 'true' : undefined}><div class="wa"><div class="bub">[צילום מסך של ציטוט]</div><div class="bub r">[מוואטסאפ / אינסטגרם]</div></div></figure>
+      )
+    ))}
+  </div>
+</div>
+<style>
+  figure { margin: 0; }
+  .rv.vid .who { color: #fff; }
+</style>
